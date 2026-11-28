@@ -74,6 +74,7 @@ export type ChessGameController = {
   resign: () => void;
   agreeDraw: () => void;
   resetGame: (startingPosition?: Position) => void;
+  takeBack: (plies?: number) => void;
 };
 
 const emptyClocks: Clocks = { white: 0, black: 0 };
@@ -109,6 +110,7 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
   const lastTickRef = useRef<number | null>(null);
   const livePositionRef = useRef(position);
 
+  const clockHistoryRef = useRef<Clocks[]>([]);
   useEffect(() => {
     livePositionRef.current = position;
   }, [position]);
@@ -166,6 +168,7 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
     setPendingPromotion(null);
     setViewedPlyState(0);
     setClocks(nextClocks);
+    clockHistoryRef.current = [nextClocks];
     setResult(reason ? { winner: status.kind === "checkmate" ? status.winner : null, reason, clocks: nextClocks } : null);
   }, [clocked, defaultPosition, phase, timeControl.initialSeconds]);
 
@@ -197,6 +200,7 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
     setSelectedSquare(null);
     setPendingPromotion(null);
     setViewedPlyState(ply);
+    clockHistoryRef.current.push(nextClocks);
     const reason = reasonForStatus(status);
     if (reason) {
       setResult({ winner: status.kind === "checkmate" ? status.winner : null, reason, clocks: nextClocks });
@@ -276,6 +280,22 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
     setSelectedSquare(null);
     setPendingPromotion(null);
   }, [clocks, moves.length, phase, viewedPly]);
+  const takeBack = useCallback((plies = 1) => {
+    if (phase !== "playing" || viewedPly !== moves.length || moves.length === 0) return;
+    const ply = Math.max(0, moves.length - plies);
+    const previous = positions[ply];
+    livePositionRef.current = previous;
+    lastTickRef.current = Date.now();
+    setPosition(previous);
+    setPositions(positions.slice(0, ply + 1));
+    setMoves(moves.slice(0, ply));
+    setClocks(cloneClocks(clockHistoryRef.current[ply]));
+    clockHistoryRef.current.length = ply + 1;
+    setViewedPlyState(ply);
+    setSelectedSquare(null);
+    setPendingPromotion(null);
+  }, [moves, phase, positions, viewedPly]);
+
 
   const resetGame = useCallback((startingPosition: Position = createInitialPosition()) => {
     const initial = clonePosition(startingPosition);
@@ -289,6 +309,7 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
     setViewedPlyState(0);
     setClocks(emptyClocks);
     setResult(null);
+    clockHistoryRef.current = [];
   }, []);
 
   return {
@@ -314,6 +335,7 @@ export function useChessGame(options: GameControllerOptions = {}): ChessGameCont
     resign,
     agreeDraw,
     resetGame,
+    takeBack,
   };
 }
 

@@ -26,9 +26,10 @@ Current Play uses the unmodified Stockfish.js **lite single-thread** build with 
 ## Features
 
 - Play against bundled Stockfish on Android or in a modern browser.
-- Review completed games with each mover's remaining clock time after increment; older games without recorded times show `—`.
+- Review completed games with engine-based move-quality symbols and each mover's remaining clock time after increment; older games without recorded times show `—`.
 - Project-owned chess rules with legal-move validation, castling, en passant, promotion, checkmate, stalemate, and draw handling.
-- Custom-position training board and continuation play.
+- Custom-position training and continuation with a synchronized evaluation bar and up to three principal variations in standard chess notation.
+- Optional **Analysis** during Play shows the same bar/lines and enables **Take back**: undo your last move and its AI reply, or cancel a pending reply. Board, history and clocks return to that decision.
 - Filled white/black Cburnett SVG pieces, independent of system chess fonts.
 - Portfolio-style swipe-to-open Android entry in KnightPit's navy, gold and mineral palette.
 - Single-screen mobile gameplay: board, clocks, actions and internally scrolling move history; landscape uses side-by-side controls.
@@ -39,6 +40,8 @@ Current Play uses the unmodified Stockfish.js **lite single-thread** build with 
 - **Frontend:** React, TypeScript, React Router, Tailwind CSS, and Vite.
 - **Website visual identity:** burgundy navigation, rose-tinted paper surfaces, self-hosted Syne display/Sora interface headings and system reading text. Flat panels, restrained borders and full-width Home links follow the portfolio/PitVerse design language without changing chess rules, training controls or stored-game formats.
   The former web ornaments, route/card entrance animations and unused Motion dependency have been removed. Native focus/pressed states, visible board-state markers and compact mobile gameplay remain. The published Android 1.0.2 APK and its entry artwork are unchanged; this website refresh is not a new APK release.
+- **Analysis:** bounded local Stockfish MultiPV searches, coherent completed-depth lines, debounced position changes and a 64-position in-memory cache. Scores are pawns from White's perspective (`+` favors White); `M` indicates mate distance. The bar flips with the board and clamps its visual range; pending/unavailable analysis never shows the preceding position's score. Fewer than three legal moves produce fewer lines. Play analysis uses a separate bounded worker so it cannot cancel the opponent's search.
+- **Review symbols:** Blunder `??`, Mistake `?`, Inaccuracy `?!`, Good `✓`, Very good `!`, Excellent `★`, Brilliant `!!`. These are bounded-engine heuristics, not Chess.com classifications; shallow or interrupted analysis stays unlabelled. Review runs locally, incrementally and only for completed games; it does not modify saved history.
 - **Android:** Capacitor 8.5.3, native system/cutout/keyboard insets, stable app-private `https://localhost` origin.
 - **Research:** Python 3.10–3.13, NumPy, FastAPI, Uvicorn and pytest.
 
@@ -52,7 +55,7 @@ android/                   Native Android application and release signing config
 public/engine/             Stockfish binaries, corresponding source, network and GPL
 public/pieces/cburnett/    Filled SVG sources, license and attribution
 scripts/dev.mjs            Optional research API launcher (dev:research)
-scripts/engine-smoke.mjs   Real-WASM legal play, forced mate and cancellation checks
+scripts/engine-smoke.mjs   Real-WASM legal play, MultiPV, score orientation, mate and cancellation checks
 .github/workflows/         Continuous integration
 ```
 ## Install Android
@@ -135,9 +138,11 @@ cd ..
 npm run build
 ```
 
-CI retains Python tests/self-play and isolated Ubuntu/Windows research-startup checks, alongside the Android jobs. `npm run test:engine` runs the actual bundled WASM through legal White/Black history, forced mate and cancellation/restart; no downloaded/reference engine or mocked prediction is used.
+CI retains Python tests/self-play and isolated Ubuntu/Windows research-startup checks, alongside the Android jobs. `npm run test:engine` exercises the actual bundled WASM: legal White/Black histories, coherent MultiPV lines, score/mate orientation, limited legal options, terminal positions and cancellation/restart. No downloaded/reference engine is used.
 
 Website UI verification (2026-11-21): Home, Play, Training Board and History were exercised in isolated Chromium at desktop, tablet and narrow-phone sizes. Live play fit 320×640, 390×844, 844×390 and 1440×900 without document scrolling. Keyboard pawn selection/movement, real Stockfish replies, resignation, persisted history after reload, keyboard replay opening, invalid-FEN feedback and two-sided training continuation passed. Mobile history uses larger text and explicit column proportions. Reduced motion was verified at page load, and forced-colors selection retained a visible outline. This is scoped browser evidence, not a complete screen-reader audit or a new native release.
+
+Analysis verification (2026-11-28): production TypeScript/Vite build, real-WASM MultiPV/orientation/mate/cancellation checks and deterministic move-quality edge cases passed. Isolated Chromium exercised three-line training, flipped/mate/terminal scores, invalid and unavailable-engine states, actual Stockfish play, takeback for both player colors and cancellation of a pending AI reply, historical review/reload/keyboard replay, and custom Black-to-move numbering. Play/continuation fit 390×844, 320×640 and 844×390 without document overflow; analysis controls scroll internally when needed. The existing [Cloudflare website](https://giacomo-manfucci.pages.dev/projects/knightpit/) is updated; live mobile training/Play analysis and keyboard toggling passed. No new Android APK or full accessibility audit is claimed.
 
 ```sh
 npm run test:engine

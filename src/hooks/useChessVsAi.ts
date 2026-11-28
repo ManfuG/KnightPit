@@ -10,7 +10,6 @@ export type ChessVsAiController = ChessGameController & {
   playerColor: Color;
   aiStatus: AiStatus;
   aiError: string | null;
-  aiEvaluation: number | null;
 };
 
 export function useChessVsAi(options: GameControllerOptions = {}): ChessVsAiController {
@@ -18,7 +17,6 @@ export function useChessVsAi(options: GameControllerOptions = {}): ChessVsAiCont
   const [playerColor, setPlayerColor] = useState<Color>("white");
   const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
   const [aiError, setAiError] = useState<string | null>(null);
-  const [aiEvaluation, setAiEvaluation] = useState<number | null>(null);
   const [visible, setVisible] = useState(() => !document.hidden);
   const playerColorRef = useRef<Color>("white");
   const engineRef = useRef<OfflineEngine | null>(null);
@@ -84,7 +82,6 @@ export function useChessVsAi(options: GameControllerOptions = {}): ChessVsAiCont
         const legalMove = getLegalMoves(game.position).find((move) => moveToUci(move) === prediction.move);
         if (!legalMove) throw new Error("Offline engine returned an illegal move. Start a new game.");
         playMoveRef.current(legalMove);
-        setAiEvaluation(prediction.evaluation);
         setAiStatus("idle");
       })
       .catch((error: unknown) => {
@@ -109,7 +106,6 @@ export function useChessVsAi(options: GameControllerOptions = {}): ChessVsAiCont
     setPlayerColor("white");
     setAiStatus("idle");
     setAiError(null);
-    setAiEvaluation(null);
     game.resetGame(startingPosition);
   }, [game.resetGame]);
 
@@ -123,9 +119,18 @@ export function useChessVsAi(options: GameControllerOptions = {}): ChessVsAiCont
     setPlayerColor(nextColor);
     setAiStatus("idle");
     setAiError(null);
-    setAiEvaluation(null);
     game.startGame(startingPosition);
   }, [game.phase, game.startGame]);
+  const takeBack = useCallback(() => {
+    if (game.phase !== "playing" || game.viewedPly !== game.moves.length || !game.moves.some((move) => move.color === playerColor)) return;
+    requestRef.current?.abort();
+    requestRef.current = null;
+    engineRef.current?.stop();
+    setAiStatus("idle");
+    setAiError(null);
+    // Undo the player's last decision, including an AI reply already received.
+    game.takeBack(game.position.turn === playerColor ? 2 : 1);
+  }, [game.phase, game.viewedPly, game.moves, game.position.turn, game.takeBack, playerColor]);
 
-  return { ...game, resetGame, startGame, playerColor, aiStatus, aiError, aiEvaluation };
+  return { ...game, resetGame, startGame, takeBack, playerColor, aiStatus, aiError };
 }

@@ -1,8 +1,18 @@
+import { applyMove, getLegalMoves } from "../domain/chess/engine";
+import { parseFEN } from "../domain/chess/fen";
 import { squareName } from "../domain/chess/types";
+
+export type EngineLine = {
+  evaluation: number;
+  mate: number | null;
+  depth: number;
+  moves: string[];
+};
 
 export type EngineMove = {
   move: string;
   evaluation: number | null;
+  lines: EngineLine[];
 };
 
 type Reply = {
@@ -85,7 +95,7 @@ export class OfflineEngine {
     this.ready = true;
   }
 
-  async search(fen: string, moves: string[], moveTimeMs: number, signal: AbortSignal): Promise<EngineMove> {
+  async search(fen: string, moves: string[], moveTimeMs: number, signal: AbortSignal, options?: { multiPv?: number; depth?: number }): Promise<EngineMove> {
     if (this.searching) this.stop();
     if (signal.aborted) throw abortError();
     const generation = ++this.generation;
@@ -98,27 +108,63 @@ export class OfflineEngine {
       await this.initialize();
       if (signal.aborted || generation !== this.generation) throw abortError();
       let move = "";
-      let evaluation: number | null = null;
+      let lines: EngineLine[] = [];
+      let iteration: EngineLine[] = [];
+      let iterationDepth = -1;
+      let iterationCount = 0;
+      const multiPv = Number.isFinite(options?.multiPv) ? Math.max(1, Math.min(256, Math.floor(options!.multiPv!))) : 1;
+      let expectedLines = multiPv;
+      if (multiPv > 1) {
+        let position = parseFEN(fen);
+        for (const uci of moves) {
+          const legal = getLegalMoves(position).find((candidate) => moveToUci(candidate) === uci);
+          if (!legal) throw new Error("Offline engine received an illegal move history.");
+          position = applyMove(position, legal);
+        }
+        expectedLines = Math.min(multiPv, getLegalMoves(position).length);
+      }
       const initialTurn = fen.split(" ")[1] === "w" ? 1 : -1;
       const turn = moves.length % 2 === 0 ? initialTurn : -initialTurn;
-      const duration = Math.max(20, Math.min(1_200, Math.floor(moveTimeMs)));
+      const duration = Number.isFinite(moveTimeMs) ? Math.max(20, Math.min(1_200, Math.floor(moveTimeMs))) : 200;
+      const depth = Number.isFinite(options?.depth) ? Math.max(1, Math.min(245, Math.floor(options!.depth!))) : null;
       const result = this.waitFor((line) => {
-        const score = /\bscore (cp|mate) (-?\d+)/.exec(line);
-        if (score && !/\b(?:lowerbound|upperbound)\b/.test(line)) {
-          const value = Number(score[2]);
-          evaluation = turn * (score[1] === "cp" ? value / 100 : Math.sign(value) * 100);
+        const score = /^info .*?\bdepth (\d+)\b.*?\bscore (cp|mate) (-?\d+)\b/.exec(line);
+        const pv = /\bpv ((?:[a-h][1-8][a-h][1-8][qrbn]?(?: |$))+)/.exec(line);
+        if (score && pv && !/\b(?:lowerbound|upperbound)\b/.test(line)) {
+          const depth = Number(score[1]);
+          const rank = Number(/\bmultipv (\d+)\b/.exec(line)?.[1] ?? 1);
+          if (depth > iterationDepth) {
+            iterationDepth = depth;
+            iteration = [];
+            iterationCount = 0;
+          }
+          if (depth === iterationDepth && rank >= 1 && rank <= expectedLines) {
+            if (!iteration[rank - 1]) iterationCount += 1;
+            const value = Number(score[3]);
+            iteration[rank - 1] = {
+              evaluation: turn * (score[2] === "cp" ? value / 100 : Math.sign(value) * 100),
+              mate: score[2] === "mate" ? turn * value : null,
+              depth,
+              moves: pv[1].trim().split(/\s+/),
+            };
+            if (iterationCount === expectedLines) {
+              lines = iteration.slice();
+            }
+          }
         }
         const best = /^bestmove (\S+)/.exec(line);
         if (!best) return false;
         move = best[1];
         return true;
       }, duration + 5_000);
+      this.worker!.postMessage(`setoption name MultiPV value ${multiPv}`);
       this.worker!.postMessage(`position fen ${fen}${moves.length ? ` moves ${moves.join(" ")}` : ""}`);
-      this.worker!.postMessage(`go movetime ${duration}`);
+      this.worker!.postMessage(`go ${depth === null ? "" : `depth ${depth} `}movetime ${duration}`);
       await result;
       if (signal.aborted || generation !== this.generation) throw abortError();
+      if (move === "(none)" || move === "0000") return { move: "", evaluation: null, lines: [] };
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)) throw new Error("Offline engine returned no move.");
-      return { move, evaluation };
+      return { move, evaluation: lines[0]?.evaluation ?? null, lines };
     } finally {
       signal.removeEventListener("abort", cancel);
       if (generation === this.generation) this.searching = false;

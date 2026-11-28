@@ -26,6 +26,13 @@ html.android { --mobile-bottom: 0px; }
   .game-controls-panel, .result-panel, .training-continuation > .training-controls { flex: 1; min-height: 0; padding: 8px; gap: 6px; border-radius: var(--radius-panel); }
   .game-controls-panel > p { font-size: .75rem; }
   .move-list-panel { flex: 1; min-height: 0; gap: 2px; }
+  .game-layout.with-analysis .game-side-column { overflow-y: auto; }
+  .game-layout.with-analysis .game-controls-panel { flex: none; min-height: 180px; }
+  .training-continuation > .training-controls { overflow-y: auto; }
+  .training-controls > .move-list-panel { flex: 1 0 88px; }
+  .engine-analysis { padding: 8px; }
+  .engine-analysis-heading { margin-bottom: 4px; }
+  .analysis-actions { gap: 4px; }
   .game-controls-panel .move-list, .result-panel .move-list, .training-controls .move-list { flex: 1; min-height: 0; height: auto; max-height: none; }
   .move-button { min-height: 44px; padding: 7px; }
   .move-list-empty { padding: 6px; font-size: .75rem; }

@@ -4,9 +4,11 @@ import { clonePosition } from "../../domain/chess/engine";
 import type { HistoryEntry } from "../../domain/chess/history";
 import { checkedKingSquare } from "../../hooks/useChessGame";
 import { useReplayKeyboard } from "../../hooks/useReplayKeyboard";
+import { usePositionAnalysis } from "../../hooks/usePositionAnalysis";
 import { CapturedMaterial } from "./CapturedMaterial";
 import { ChessBoard } from "./ChessBoard";
 import { GameResult } from "./GameResult";
+import { EvaluationBar, PrincipalVariations } from "./EngineAnalysis";
 import { Panel } from "../ui/Primitives";
 
 export function HistoryAnalysis({ entry }: { entry: HistoryEntry }) {
@@ -24,6 +26,7 @@ export function HistoryAnalysis({ entry }: { entry: HistoryEntry }) {
   const viewedPosition = positions[viewedPly] ?? positions[0];
   const lastRecord = viewedPly > 0 ? entry.moves[viewedPly - 1] : undefined;
   const lastMove = lastRecord ? { from: lastRecord.from, to: lastRecord.to, promotion: lastRecord.promotion } : null;
+  const analysis = usePositionAnalysis(viewedPosition, true, positions[0], entry.moves, viewedPly);
 
   return (
     <>
@@ -36,7 +39,8 @@ export function HistoryAnalysis({ entry }: { entry: HistoryEntry }) {
       <div className="history-analysis-layout">
         <div className="game-board-column">
           <Panel className="board-stage game-board-stage history-analysis-board">
-            <div className="board-frame">
+            <div className="board-frame with-evaluation">
+              <EvaluationBar analysis={analysis} orientation="white" />
               <ChessBoard
                 orientation="white"
                 position={viewedPosition}
@@ -51,11 +55,13 @@ export function HistoryAnalysis({ entry }: { entry: HistoryEntry }) {
           </Panel>
         </div>
         <aside className="history-analysis-side">
+          <PrincipalVariations analysis={analysis} position={viewedPosition} />
           <CapturedMaterial moves={entry.moves} viewedPly={viewedPly} />
           <GameResult
             result={entry.result}
             playerColor={entry.playerColor}
             moves={entry.moves}
+            positions={positions}
             viewedPly={viewedPly}
             onNewGame={() => navigate("/history")}
             onSelectPly={setViewedPly}

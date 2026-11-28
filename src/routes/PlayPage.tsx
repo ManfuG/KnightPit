@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { EvaluationBar, PrincipalVariations } from "../components/chess/EngineAnalysis";
+import { usePositionAnalysis } from "../hooks/usePositionAnalysis";
 import { ChessBoard } from "../components/chess/ChessBoard";
 import { CapturedMaterial } from "../components/chess/CapturedMaterial";
 import { ClockPanel } from "../components/chess/ClockPanel";
@@ -11,6 +14,7 @@ import type { Move } from "../domain/chess/types";
 import { useRecordCompletedGame } from "../hooks/useRecordCompletedGame";
 export function PlayPage() {
   const game = useChessVsAi({ clocked: true });
+  const [analysisEnabled, setAnalysisEnabled] = useState(false);
   useRecordCompletedGame(game, "play", game.timeControl.label, game.playerColor);
   useReplayKeyboard({ phase: game.phase, stepReplay: game.stepReplay });
   const isLive = game.viewedPly === game.moves.length;
@@ -19,6 +23,8 @@ export function PlayPage() {
   const lastMove: Move | null = lastRecord ? { from: lastRecord.from, to: lastRecord.to, promotion: lastRecord.promotion } : null;
   const boardIsInteractive = game.phase === "playing" && game.position.turn === game.playerColor && game.aiStatus !== "thinking" && isLive && !game.pendingPromotion;
   const checkedKing = checkedKingSquare(viewedPosition);
+  const showAnalysis = game.phase === "finished" || (game.phase === "playing" && analysisEnabled);
+  const analysis = usePositionAnalysis(viewedPosition, showAnalysis, game.positions[0], game.moves, game.viewedPly);
 
   if (game.phase === "setup") {
     return (
@@ -69,10 +75,11 @@ export function PlayPage() {
         </div>
       </header>
 
-      <div className={`game-layout ${game.phase === "finished" ? "game-finished" : ""}`}>
+      <div className={`game-layout ${showAnalysis ? "with-analysis" : ""} ${game.phase === "finished" ? "game-finished" : ""}`}>
         <div className="game-board-column">
           <Panel className="board-stage game-board-stage">
-            <div className="board-frame">
+            <div className={`board-frame ${showAnalysis ? "with-evaluation" : ""}`}>
+              {showAnalysis && <EvaluationBar analysis={analysis} orientation={game.playerColor} />}
               <ChessBoard
                 orientation={game.playerColor}
                 position={viewedPosition}
@@ -101,13 +108,20 @@ export function PlayPage() {
         <aside className="game-side-column">
           <ClockPanel clocks={game.clocks} turn={game.position.turn} phase={game.phase} resultReason={game.result?.reason === "timeout" ? "Time" : undefined} />
           <CapturedMaterial moves={game.moves} viewedPly={game.viewedPly} />
+          {game.phase === "playing" && (
+            <div className="analysis-actions">
+              <Button variant="secondary" aria-pressed={analysisEnabled} onClick={() => setAnalysisEnabled((current) => !current)}>Analysis</Button>
+              {analysisEnabled && <Button variant="secondary" onClick={() => game.takeBack()} disabled={!isLive || !game.moves.some((move) => move.color === game.playerColor)}>Take back</Button>}
+            </div>
+          )}
+          {showAnalysis && <PrincipalVariations analysis={analysis} position={viewedPosition} />}
           {game.phase === "finished" && game.result ? (
-            <GameResult result={game.result} playerColor={game.playerColor} moves={game.moves} viewedPly={game.viewedPly} onNewGame={() => game.resetGame()} onSelectPly={game.setViewedPly} />
+            <GameResult result={game.result} playerColor={game.playerColor} moves={game.moves} positions={game.positions} viewedPly={game.viewedPly} onNewGame={() => game.resetGame()} onSelectPly={game.setViewedPly} />
           ) : (
             <Panel className="side-panel game-controls-panel" as="section">
-              {(game.aiStatus !== "idle" || game.aiError || game.aiEvaluation !== null) && (
+              {(game.aiStatus !== "idle" || game.aiError) && (
                 <p role={game.aiStatus === "error" || game.aiError ? "alert" : "status"}>
-                  {game.aiStatus === "thinking" ? "Thinking…" : game.aiError ?? `AI ${game.aiEvaluation?.toFixed(2)}`}
+                  {game.aiStatus === "thinking" ? "Thinking…" : game.aiError}
                 </p>
               )}
               <MoveList moves={game.moves} viewedPly={game.viewedPly} livePly={game.moves.length} onSelectPly={game.setViewedPly} />

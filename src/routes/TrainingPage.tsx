@@ -12,6 +12,8 @@ import { formatFEN, parseFEN, validatePosition } from "../domain/chess/fen";
 import type { CastlingRights, Color, PieceType, Position, SquareIndex } from "../domain/chess/types";
 import { checkedKingSquare, useChessGame } from "../hooks/useChessGame";
 import { useReplayKeyboard } from "../hooks/useReplayKeyboard";
+import { EvaluationBar, PrincipalVariations } from "../components/chess/EngineAnalysis";
+import { usePositionAnalysis } from "../hooks/usePositionAnalysis";
 
 type PaletteSelection = { color: Color; type: PieceType } | "eraser";
 type TrainingMode = "editing" | "continuation";
@@ -65,6 +67,8 @@ export function TrainingPage() {
   const lastRecord = game.viewedPly > 0 ? game.moves[game.viewedPly - 1] : undefined;
   const lastMove = lastRecord ? { from: lastRecord.from, to: lastRecord.to, promotion: lastRecord.promotion } : null;
   const boardIsInteractive = mode === "continuation" && game.phase === "playing" && isLive && !game.pendingPromotion;
+  const analysisPosition = mode === "editing" ? draft : viewedPosition;
+  const analysis = usePositionAnalysis(analysisPosition, !historyId && (mode !== "editing" || draftValidation.valid), mode === "editing" ? undefined : game.positions[0], mode === "editing" ? undefined : game.moves, mode === "editing" ? undefined : game.viewedPly);
 
   const updateDraft = (change: (next: Position) => void) => {
     const next = clonePosition(draft);
@@ -168,7 +172,8 @@ export function TrainingPage() {
         <div className="training-grid">
           <div className="board-layout">
             <Panel className="board-stage">
-              <div className="board-frame">
+              <div className="board-frame with-evaluation">
+                <EvaluationBar analysis={analysis} orientation={boardOrientation} />
                 <ChessBoard
                   orientation={boardOrientation}
                   position={draft}
@@ -182,6 +187,7 @@ export function TrainingPage() {
                 />
               </div>
             </Panel>
+            <PrincipalVariations analysis={analysis} position={draft} />
             <Panel className="actions-bar">
               <Button variant="secondary" onClick={clearDraft}>Clear board</Button>
               <Button variant="secondary" onClick={resetDraft}>Reset starting position</Button>
@@ -251,7 +257,8 @@ export function TrainingPage() {
         <div className="training-grid training-continuation">
           <div className="board-layout">
             <Panel className="board-stage game-board-stage">
-              <div className="board-frame" ref={boardAnchorRef}>
+              <div className="board-frame with-evaluation" ref={boardAnchorRef}>
+                <EvaluationBar analysis={analysis} orientation={boardOrientation} />
                 <ChessBoard
                   orientation={boardOrientation}
                   position={viewedPosition}
@@ -275,8 +282,9 @@ export function TrainingPage() {
             </Panel>
           </div>
           <Panel className="setup-panel training-controls" as="aside">
+            <PrincipalVariations analysis={analysis} position={viewedPosition} />
             {game.phase === "finished" && game.result ? (
-              <GameResult result={game.result} moves={game.moves} viewedPly={game.viewedPly} onNewGame={finishToSetup} onSelectPly={game.setViewedPly} />
+              <GameResult result={game.result} moves={game.moves} positions={game.positions} viewedPly={game.viewedPly} onNewGame={finishToSetup} onSelectPly={game.setViewedPly} />
             ) : (
               <>
                 <CapturedMaterial moves={game.moves} viewedPly={game.viewedPly} />
