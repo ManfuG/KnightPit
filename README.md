@@ -11,7 +11,7 @@ KnightPit is an offline-first chess application for Android and the browser, bui
 
 [Play the web demo](https://giacomo-manfucci.pages.dev/projects/knightpit/) · [Latest release and checksums](https://github.com/ManfuG/KnightPit/releases/latest)
 
-Current release: **[1.0.2](https://github.com/ManfuG/KnightPit/releases/tag/v1.0.2)** (Android version code 3), with orbital launcher icons and security-tooling updates. Android bundles offline startup assets; the website needs network access to load initially.
+Current release: **[1.0.2](https://github.com/ManfuG/KnightPit/releases/tag/v1.0.2)** (Android version code 3). This APK retains the orbital icon. The website and Android source use the new [gold chess knight](public/favicon.svg). Android bundles offline startup assets; the website needs network access to load initially.
 
 ## Demo
 
