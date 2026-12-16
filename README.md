@@ -38,8 +38,8 @@ Current Play uses the unmodified Stockfish.js **lite single-thread** build with 
 ## Technology
 
 - **Frontend:** React, TypeScript, React Router, Tailwind CSS, and Vite.
-- **Website visual identity:** burgundy navigation, rose-tinted paper surfaces, self-hosted Syne display/Sora interface headings and system reading text. Flat panels, restrained borders and full-width Home links follow the portfolio/PitVerse design language without changing chess rules, training controls or stored-game formats.
-  The former web ornaments, route/card entrance animations and unused Motion dependency have been removed. Native focus/pressed states, visible board-state markers and compact mobile gameplay remain. The published Android 1.0.2 APK and its entry artwork are unchanged; this website refresh is not a new APK release.
+- **Website visual identity:** an original gold knight and eclipse frame the Home links against the PitVerse night sky. Play, Training Board and History use a still background, an ivory and slate board, and distinct shapes for selections, legal moves and the last move. Home respects reduced motion.
+  The website uses the bundled Syne and Sora fonts. It does not change the published Android 1.0.2 APK or its entry artwork.
 - **Analysis:** bounded local Stockfish MultiPV searches, coherent completed-depth lines, debounced position changes and a 64-position in-memory cache. Scores are pawns from White's perspective (`+` favors White); `M` indicates mate distance. The bar flips with the board and clamps its visual range; pending/unavailable analysis never shows the preceding position's score. Fewer than three legal moves produce fewer lines. Play analysis uses a separate bounded worker so it cannot cancel the opponent's search.
 - **Review symbols:** Blunder `??`, Mistake `?`, Inaccuracy `?!`, Good `✓`, Very good `!`, Excellent `★`, Brilliant `!!`. These are bounded-engine heuristics, not Chess.com classifications; shallow or interrupted analysis stays unlabelled. Review runs locally, incrementally and only for completed games; it does not modify saved history.
 - **Android:** Capacitor 8.5.3, native system/cutout/keyboard insets, stable app-private `https://localhost` origin.
@@ -77,7 +77,7 @@ npm run dev
 
 Open **http://localhost:5173**, select Play and Start game. Ctrl+C stops Vite. Python/checkpoints are not needed. `npm run build` produces `dist/`; serve it with `npm run preview` or any static server. Assets honor Vite's base path for embedded deployments. A static website needs its files available/cached to load; Android guarantees bundled offline startup without a service worker.
 
-The browser sidebar and mobile header link back to [PitVerse](https://giacomo-manfucci.pages.dev/pitverse/); Android hides these website links. Integrated production build and browser layout checks passed at 320/390/980/1280px without horizontal overflow. No engine, stored-game or APK change.
+Use `npm run dev -- --mode website` or `npm run build -- --mode website` for the PitVerse version. The Home header, desktop sidebar and mobile header link back to [PitVerse](https://giacomo-manfucci.pages.dev/pitverse/). The default build keeps the original theme for Android.
 
 **[Play on the portfolio website](https://giacomo-manfucci.pages.dev/projects/knightpit/)** — the same bundled Stockfish engine runs in the browser, with no Python/API connection. Loading the website initially needs network access; Android bundles its startup assets. Old `VITE_AI_URL` / `VITE_AI_MODE` settings no longer configure application play.
 

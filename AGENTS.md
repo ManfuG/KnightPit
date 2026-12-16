@@ -98,3 +98,9 @@
 ## PitVerse app icon — 2026-12-16
 
 - The web favicon, header and Android launcher/splash share an original gold knight against an eclipse and chessboard. Keep this artwork separate from the playable pieces. The web icon is live; the 35px header and themed silhouette were visually checked and Android icon resources compiled and linked with AAPT2. No game, engine, APK or tag change.
+
+## KnightPit website — 2026-12-16
+
+- Use `--mode website` for the PitVerse theme. Home uses original SVG art and motion only when allowed. Keep the playing surface still and distinguish selection, targets and last moves by shape. The default build excludes the website art.
+- Keep skip navigation out of HashRouter: focus the main region without changing the route or resetting the game. Check move rows with analysis open and after resignation, especially on short screens.
+- Published to [Cloudflare Pages](https://f2b5ccee.giacomo-manfucci.pages.dev/projects/knightpit/). Chromium covered 23 viewport sizes, touch, keyboard, reduced motion, forced colors, local engine play, training checkmate and saved-game replay. No engine, history format or Android release change. Issue #4 still needs assistive technology and device testing.

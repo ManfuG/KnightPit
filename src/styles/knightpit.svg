@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -280 800 560" fill="none">
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#f59d61" stop-opacity=".44"/>
+      <stop offset=".63" stop-color="#b25456" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ad4e68" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffcd78"/><stop offset=".5" stop-color="#e37851"/><stop offset="1" stop-color="#7b324a"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".27" cy=".24" r=".77">
+      <stop stop-color="#fff5ce"/><stop offset=".38" stop-color="#97bbc9"/><stop offset="1" stop-color="#1b2038"/>
+    </radialGradient>
+    <linearGradient id="ivory" x2=".36" y2="1">
+      <stop stop-color="#fff8d3"/><stop offset=".5" stop-color="#ffcd77"/>
+      <stop offset=".76" stop-color="#b55e3d"/><stop offset="1" stop-color="#442437"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#cd7740"/><stop offset=".23" stop-color="#fff2bd"/><stop offset=".51" stop-color="#edaa58"/>
+      <stop offset=".84" stop-color="#9f4b39"/><stop offset="1" stop-color="#ffbd6d"/>
+    </linearGradient>
+    <radialGradient id="tiles" gradientUnits="userSpaceOnUse" cx="0" cy="106" r="345" gradientTransform="translate(0 56) scale(1 .47)">
+      <stop stop-color="#f4c679"/><stop offset=".48" stop-color="#88aabc"/><stop offset="1" stop-color="#54789c" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="globe"><circle cx="46" cy="-93" r="143"/></clipPath>
+    <path id="latitude" d="M-111 0Q41 35 202 0"/>
+    <path id="star" d="M0-15 2-2 12 0 2 2 0 15-2 2-12 0-2-2Z" fill="#ffedb9"/>
+  </defs>
+  <ellipse cx="46" cy="-75" rx="264" ry="206" fill="url(#sky)"/>
+  <g stroke="#b2bdcf" stroke-opacity=".42" stroke-width=".9">
+    <ellipse rx="353" ry="106" transform="translate(0 -38) rotate(-17)"/>
+    <ellipse rx="332" ry="136" transform="translate(0 -36) rotate(23)"/>
+    <circle cx="46" cy="-93" r="158" stroke="#ffc473" stroke-opacity=".65"/>
+    <circle cx="46" cy="-93" r="164" stroke-width="4" stroke-dasharray=".8 7"/>
+  </g>
+  <g clip-path="url(#globe)">
+    <circle cx="46" cy="-93" r="143" fill="url(#sun)"/>
+    <g stroke="#642e46" opacity=".55">
+      <use href="#latitude" y="-194"/><use href="#latitude" y="-186"/><use href="#latitude" y="-171"/>
+      <use href="#latitude" y="-153"/><use href="#latitude" y="-132"/><use href="#latitude" y="-107"/>
+      <use href="#latitude" y="-82" stroke-width="2"/><use href="#latitude" y="-57" stroke-width="3"/>
+    </g>
+    <circle cx="4" cy="-62" r="133" fill="#1c1c30" stroke="#ffdfa2"/>
+  </g>
+  <g transform="translate(-258 -178) rotate(-23)">
+    <ellipse rx="39" ry="7" stroke="#96bed1" stroke-width="2"/>
+    <circle r="21" fill="url(#moon)"/>
+    <path d="M-39 0a39 7 0 0 0 78 0" stroke="#e9cead" stroke-width="2"/>
+    <path d="M-43 0a43 9 0 0 0 86 0" stroke="#b3d1db"/>
+  </g>
+  <circle cx="285" cy="-184" r="10" fill="url(#moon)"/>
+  <circle cx="-137" cy="-100" r="3" fill="#ffdb93"/>
+  <circle cx="306" cy="58" r="4" fill="#ffdb93"/>
+  <use href="#star" x="-176" y="-138"/><use href="#star" x="240" y="-97"/>
+  <use href="#star" transform="translate(-139 -223) scale(.5)"/>
+  <g fill="url(#tiles)">
+    <path d="M-240 101h30l-21 11h-33ZM-180 101h30l-15 11h-33ZM-120 101h30l-9 11h-33ZM-60 101h30l-3 11h-33ZM0 101h30l3 11H0ZM60 101h30l9 11H66ZM120 101h30l15 11h-33ZM180 101h30l21 11h-33Z"/>
+    <path d="M-231 112h33l-30 17h-38ZM-165 112h33l-20 17h-38ZM-99 112h33l-10 17h-38ZM-33 112h33v17h-38ZM33 112h33l10 17H38ZM99 112h33l20 17h-38ZM165 112h33l30 17h-38ZM231 112h33l40 17h-38Z"/>
+    <path d="M-304 129h38l-56 26h-46ZM-228 129h38l-40 26h-46ZM-152 129h38l-24 26h-46ZM-76 129h38l-8 26h-46ZM0 129h38l8 26H0ZM76 129h38l24 26H92ZM152 129h38l40 26h-46ZM228 129h38l56 26h-46Z"/>
+    <path d="M-322 155h46l-78 41h-59ZM-230 155h46l-52 41h-59ZM-138 155h46l-26 41h-59ZM-46 155h46v41h-59ZM46 155h46l26 41H59ZM138 155h46l52 41h-59ZM230 155h46l78 41h-59Z"/>
+    <path d="M-354 196h59l-100 63h-79ZM-236 196h59l-60 63h-79ZM-118 196h59l-20 63h-79ZM0 196h59l20 63H0ZM118 196h59l60 63h-79ZM236 196h59l100 63h-79Z"/>
+  </g>
+  <path d="M-292 101H292" stroke="url(#gold)" stroke-opacity=".65"/>
+  <path d="M-76-248-14-205 32-220 29-193Q132-163 131-39L104 73H-107Q-104 8-42-67L-23-105-120-61-158-109-80-198Z" fill="#181930" stroke="#141425" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M-15-201 32-220 28-195Q126-162 131-47L105 66H55L78-68 44-164Z" fill="url(#gold)"/>
+  <path d="M18-194Q101-152 91-50L67 65H97L122-46Q127-145 18-194Z" fill="#953f34"/>
+  <path d="M19-191Q103-132 83-38L59 64H42L68-54Q81-140 19-191ZM46-183 89-162 73-163ZM79-147 117-119 96-124ZM99-109 139-72 108-86ZM104-65 144-17 108-38ZM99-14 136 32 102 14ZM93 28 121 63 88 55Z" fill="#17182d"/>
+  <path d="M-76-248-14-205Q93-183 62-42L38 66H-107Q-104 8-42-67L-23-105-120-61-158-109-80-198Z" fill="url(#ivory)" stroke="#fbc779" stroke-width="2"/>
+  <path d="M-76-248-60-198-80-198-158-109-95-157-33-182-14-205ZM-153-106-117-123-123-93Z" fill="#fff7d5"/>
+  <path d="M-65-225-28-202-66-184ZM-124-91-69-104-11-151-22-108-120-61ZM-11-187Q37-119-18-47L-80 31Q59-36-11-187Z" fill="#dc7c39"/>
+  <path d="M-6-179Q49-109 6-30L-30 50 14 65 51-57Q67-147-6-179Z" fill="#9e4936"/>
+  <path d="M-85-150-35-170-61-139-80-136ZM-139-107-115-116-130-94ZM-131-80-86-91-121-73ZM-41-100-12-123Q-17-80-62-44L-34-91ZM-2-173Q55-96-16-9L-51 64H1L35-52Q58-126-2-173Z" fill="#17182d"/>
+  <path d="M-74-146-50-160-63-145Z" fill="#ffb05f"/>
+  <path d="M-51-101-24-124-13-152M-78-175-21-187M6-185Q82-134 50-37M19-186Q97-127 59-15M-90 59Q-68 6-38-31" stroke="#fff0bb" stroke-opacity=".8" stroke-width="1.5"/>
+  <path d="M-112 60H111L100 77 132 108V122H-133V108L-101 77Z" fill="url(#gold)" stroke="#15162a" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-106 71H106L100 78H-100ZM-123 106H123M-97 84H97M-130 114H129" stroke="#582e33" stroke-width="3"/>
+  <path d="M-104 65H105M-97 88H97M-123 110H123" stroke="#ffe2a0" stroke-width="2"/>
+  <path d="M-100 95H100M-109 100H109M-131 117H130" stroke="#683138"/>
+  <path d="M-80-161-28-181M-68-134-34-157M-67-111-21-146M-123-82-80-96M-34-104-16-132M-65 41Q-39 10-17-10M-56 44Q-41 24-25 11M-47 46-29 26" stroke="#72312c" stroke-opacity=".7"/>
+  <path d="M49-159Q113-108 86-6L71 54M69-151Q121-95 93-3L81 53M83-139Q126-82 100-1L91 53" stroke="#ffb967" stroke-opacity=".75"/>
+</svg>

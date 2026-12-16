@@ -42,7 +42,11 @@ function Navigation({ mobile = false }: { mobile?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-background">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        // HashRouter would otherwise interpret the fragment as a different room.
+        event.preventDefault();
+        document.getElementById("main-content")?.focus();
+      }}>Skip to content</a>
       <div className="shell">
         <aside className="sidebar" aria-label={`${PRODUCT_NAME} sidebar`}>
           <Brand />
